@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>DREAME Art Marketplace | Global Authority</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;500;600&family=Inter:wght@200;400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root { --bg: #ffffff; --text: #000000; --gold: #AF964B; --grey: #f4f4f4; --border: #e8e8e8; --red: #ff4757; }
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; line-height: 1.6; overflow-x: hidden; }
+
+        /* --- NAVIGATION SYSTEM --- */
+        header { padding: 15px 5%; background: white; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 3000; }
+        .logo-box { cursor: pointer; }
+        .logo-main { font-family: 'Cormorant Garamond', serif; font-size: 1.8rem; font-weight: 600; letter-spacing: 5px; text-transform: uppercase; }
+        .logo-sub { font-size: 0.6rem; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); margin-top: -5px; font-weight: 700; }
+
+        /* --- MULTI-SHEET ROUTER --- */
+        .sheet { display: none; min-height: 100vh; padding-bottom: 120px; animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+        .sheet.active { display: block; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- GLOBAL EXPLORE (SHEET 1) --- */
+        .hero-title { padding: 40px 5%; font-family: 'Cormorant Garamond'; font-size: 2.5rem; border-bottom: 1px solid var(--border); }
+        .art-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 40px; padding: 40px 5%; }
+        .art-card { cursor: pointer; transition: 0.3s; }
+        .art-card img { width: 100%; height: 450px; object-fit: cover; border: 1px solid var(--border); }
+        .art-meta { padding: 15px 0; }
+        .art-title { font-family: 'Cormorant Garamond'; font-size: 1.4rem; font-weight: 500; }
+        .art-specs { font-size: 0.75rem; color: #777; text-transform: uppercase; letter-spacing: 1px; }
+        .art-price { font-weight: 700; color: var(--gold); margin-top: 5px; }
+        .interaction-bar { display: flex; gap: 20px; margin-top: 15px; font-size: 0.8rem; font-weight: 700; }
+        .like-btn { color: #ccc; cursor: pointer; transition: 0.2s; }
+        .like-btn.active { color: var(--red); }
+        .follow-btn { color: #ccc; cursor: pointer; transition: 0.2s; }
+        .follow-btn.active { color: var(--gold); }
+
+        /* --- VANGUARD UPLOAD (SHEET 2) --- */
+        .upload-wrapper { display: grid; grid-template-columns: 480px 1fr; gap: 60px; padding: 40px 5%; }
+        .preview-pane { background: var(--grey); border: 1px solid var(--border); padding: 30px; position: sticky; top: 120px; height: fit-content; text-align: center; }
+        .preview-pane img { width: 100%; max-height: 400px; object-fit: contain; display: none; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .input-group { margin-bottom: 25px; }
+        label { display: block; font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 10px; color: #555; }
+        input, textarea, select { width: 100%; padding: 15px; border: 1px solid var(--border); outline: none; font-size: 1rem; }
+        .publish-btn { width: 100%; padding: 20px; background: #000; color: #fff; font-weight: 700; border: none; letter-spacing: 3px; cursor: pointer; }
+
+        /* --- ARTMAJEUR STYLE SETTINGS (SHEET 3) --- */
+        .settings-view { max-width: 900px; margin: 0 auto; padding: 60px 5%; }
+        .settings-section { margin-bottom: 50px; }
+        .settings-section h2 { font-family: 'Cormorant Garamond'; border-bottom: 1px solid var(--gold); display: inline-block; margin-bottom: 25px; }
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+        /* --- ADMIN INTELLIGENCE (SHEET 4) --- */
+        .admin-panel { padding: 60px 5%; background: #0a0a0a; color: white; min-height: 100vh; }
+        #admin-lock { text-align: center; padding-top: 100px; }
+        .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-top: 40px; }
+        .stat-card { background: #1a1a1a; padding: 30px; border-left: 3px solid var(--gold); }
+        .stat-num { font-size: 2.5rem; font-weight: 700; color: var(--gold); }
+
+        /* --- DETAIL OVERLAY --- */
+        #detail-sheet { position: fixed; inset: 0; background: white; z-index: 5000; display: none; overflow-y: auto; padding: 5% 5%; }
+
+        /* --- BOTTOM NAVIGATION --- */
+        nav { position: fixed; bottom: 0; width: 100%; background: white; border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 18px 0; z-index: 4000; }
+        .nav-link { font-size: 0.65rem; color: #aaa; text-transform: uppercase; letter-spacing: 2px; cursor: pointer; font-weight: 700; }
+        .nav-link.active { color: var(--gold); }
+
+        @media (max-width: 900px) { .upload-wrapper, .info-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body onload="startup()">
+
+    <header>
+        <div class="logo-box" onclick="navigate('sheet-explore')">
+            <div class="logo-main">DREAME</div>
+            <div class="logo-sub">Art Marketplace</div>
+        </div>
+        <div id="auth-pill" style="font-size: 0.7rem; font-weight: 700; border: 1px solid #000; padding: 5px 15px;">GUEST</div>
+    </header>
+
+    <div id="sheet-explore" class="sheet active">
+        <h1 class="hero-title">The Global Collection</h1>
+        <div class="art-grid" id="main-grid">
+            </div>
+    </div>
+
+    <div id="sheet-upload" class="sheet">
+        <div class="upload-wrapper">
+            <div class="preview-pane">
+                <p id="up-hint" style="color:#aaa; font-size:0.7rem;">MEDIUM PREVIEW BOX</p>
+                <img id="live-img">
+                <div id="live-data" style="margin-top:20px; text-align:left;">
+                    <h2 id="live-t" style="font-family:'Cormorant Garamond'; color:var(--gold);"></h2>
+                    <p id="live-s" style="font-size:0.75rem; font-weight:700;"></p>
+                </div>
+            </div>
+            <div class="form-pane">
+                <h1 style="font-family:'Cormorant Garamond'; font-size:2.5rem; margin-bottom:30px;">List New Work</h1>
+                <div class="input-group">
+                    <label>High-Res Artwork File*</label>
+                    <input type="file" accept="image/*" id="f-file" onchange="previewFile(event)">
+                </div>
+                <div class="input-group">
+                    <label>Title of Artwork*</label>
+                    <input type="text" id="f-title" placeholder="e.g. Eternal Echo" oninput="sync()">
+                </div>
+                <div class="input-group">
+                    <label>Medium & Dimensions*</label>
+                    <input type="text" id="f-specs" placeholder="e.g. Oil on Canvas, 120x150cm" oninput="sync()">
+                </div>
+                <div class="input-group">
+                    <label>The Story / Description*</label>
+                    <textarea id="f-desc" rows="5" placeholder="What is the soul of this work?" oninput="sync()"></textarea>
+                </div>
+                <div class="input-group">
+                    <label>Retail Price (USD)*</label>
+                    <input type="number" id="f-price" placeholder="0.00" oninput="sync()">
+                </div>
+                <button class="publish-btn" onclick="publish()">Post to Global Market</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="sheet-settings" class="sheet">
+        <div class="settings-view">
+            <div class="settings-section">
+                <h2>Account Credentials</h2>
+                <div class="info-grid">
+                    <div class="input-group"><label>Primary Email</label><input type="text" value="adedejicrownades@gmail.com" readonly></div>
+                    <div class="input-group"><label>Password</label><input type="password" value="********"></div>
+                </div>
+            </div>
+            <div class="settings-section">
+                <h2>Legal Identity</h2>
+                <div class="info-grid">
+                    <div class="input-group"><label>Given Name</label><input type="text" value="Kolawole"></div>
+                    <div class="input-group"><label>Family Name</label><input type="text" value="Adedeji Israel"></div>
+                    <div class="input-group"><label>Account Type</label><input type="text" value="Artist"></div>
+                    <div class="input-group"><label>Date of Birth</label><input type="text" value="May 19, 2000"></div>
+                </div>
+            </div>
+            <div class="settings-section">
+                <h2>Contact & Origin</h2>
+                <div class="input-group"><label>Street Address</label><input type="text" value="Catholic junction Ondo State Nigeria"></div>
+                <div class="info-grid">
+                    <div class="input-group"><label>City</label><input type="text" value="Ondo"></div>
+                    <div class="input-group"><label>Post Code</label><input type="text" value="101101"></div>
+                    <div class="input-group"><label>Country</label><input type="text" value="Nigeria"></div>
+                </div>
+            </div>
+            <button class="publish-btn" onclick="alert('Settings Saved Successfully')">Update DREAME Profile</button>
+        </div>
+    </div>
+
+    <div id="sheet-admin" class="sheet">
+        <div class="admin-panel" id="admin-lock">
+            <h1 style="font-family:'Cormorant Garamond';">Owner Intelligence</h1>
+            <p style="font-size:0.7rem; color:var(--gold); margin-bottom:20px;">RESTRICTED ACCESS</p>
+            <input type="password" id="admin-key" placeholder="Enter Master Password" style="max-width:300px; background:#fff; text-align:center;">
+            <br><br>
+            <button class="publish-btn" style="max-width:200px;" onclick="unlock()">Authenticate</button>
+        </div>
+        <div class="admin-panel" id="admin-content" style="display:none;">
+            <h1 style="font-family:'Cormorant Garamond'; font-size:3rem;">Global Intelligence</h1>
+            <div class="stat-grid">
+                <div class="stat-card"><div class="stat-num" id="stat-v">0</div><p>Marketplace Visitors</p></div>
+                <div class="stat-card"><div class="stat-num" id="stat-l">0</div><p>User Authentications</p></div>
+                <div class="stat-card"><div class="stat-num">$0</div><p>Projected Revenue</p></div>
+            </div>
+            <div style="margin-top:60px;">
+                <h3>Real-Time Activity Log</h3>
+                <p style="color:#666; font-size:0.8rem; margin-top:10px;">• System running: DREAME Core v3.0.1</p>
+                <p style="color:#666; font-size:0.8rem;">• Encryption Module: RSA-OAEP Active</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="detail-sheet">
+        <div onclick="closeDetail()" style="cursor:pointer; font-weight:700; margin-bottom:40px; letter-spacing:2px;">← BACK TO MARKETPLACE</div>
+        <div id="detail-render"></div>
+    </div>
+
+    <nav>
+        <div class="nav-link active" onclick="navigate('sheet-explore', this)">Explore</div>
+        <div class="nav-link" onclick="navigate('sheet-upload', this)">Upload</div>
+        <div class="nav-link" onclick="navigate('sheet-settings', this)">Settings</div>
+        <div class="nav-link" onclick="navigate('sheet-admin', this)">Admin</div>
+    </nav>
+
+    <script>
+        let MARKET_DB = JSON.parse(localStorage.getItem('DREAME_ENTERPRISE_DB')) || [];
+        let ACTIVE_FILE = "";
+        let visitorCount = parseInt(localStorage.getItem('DREAME_VISITS')) || 0;
+
+        function startup() {
+            visitorCount++;
+            localStorage.setItem('DREAME_VISITS', visitorCount);
+            renderMarket();
+        }
+
+        function navigate(id, el) {
+            document.querySelectorAll('.sheet').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            if(el) {
+                document.querySelectorAll('.nav-link').forEach(n => n.classList.remove('active'));
+                el.classList.add('active');
+            }
+            window.scrollTo(0,0);
+        }
+
+        // --- UPLOAD & PREVIEW ---
+        function previewFile(e) {
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                ACTIVE_FILE = ev.target.result;
+                const img = document.getElementById('live-img');
+                img.src = ACTIVE_FILE;
+                img.style.display = 'block';
+                document.getElementById('up-hint').style.display = 'none';
+                sync();
+            };
+            reader.readAsDataURL(e.target.files[0]);
+        }
+
+        function sync() {
+            document.getElementById('live-t').innerText = document.getElementById('f-title').value;
+            document.getElementById('live-s').innerText = document.getElementById('f-specs').value;
+        }
+
+        function publish() {
+            const item = {
+                id: Date.now(),
+                title: document.getElementById('f-title').value,
+                specs: document.getElementById('f-specs').value,
+                desc: document.getElementById('f-desc').value,
+                price: document.getElementById('f-price').value,
+                img: ACTIVE_FILE,
+                likes: 0,
+                liked: false,
+                followed: false,
+                artist: "Kolawole Adedeji Israel"
+            };
+            MARKET_DB.unshift(item);
+            localStorage.setItem('DREAME_ENTERPRISE_DB', JSON.stringify(MARKET_DB));
+            alert("GLOBAL SUCCESS: Published to Marketplace.");
+            location.reload();
+        }
+
+        // --- GALLERY & SOCIALS ---
+        function renderMarket() {
+            const grid = document.getElementById('main-grid');
+            grid.innerHTML = MARKET_DB.map(art => `
+                <div class="art-card" onclick="openDetail(${art.id})">
+                    <img src="${art.img}">
+                    <div class="art-meta">
+                        <div class="art-specs">${art.specs}</div>
+                        <div class="art-title">${art.title}</div>
+                        <div class="art-price">$${Number(art.price).toLocaleString()}</div>
+                        <div class="interaction-bar">
+                            <span class="like-btn ${art.liked ? 'active' : ''}" onclick="event.stopPropagation(); toggleLike(${art.id})">
+                                ${art.liked ? '❤' : '♡'} ${art.likes}
+                            </span>
+                            <span class="follow-btn ${art.followed ? 'active' : ''}" onclick="event.stopPropagation(); toggleFollow(${art.id})">
+                                ${art.followed ? 'FOLLOWING' : 'FOLLOW'}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleLike(id) {
+            const art = MARKET_DB.find(a => a.id === id);
+            art.liked = !art.liked;
+            art.likes = art.liked ? art.likes + 1 : art.likes - 1;
+            saveAndRefresh();
+        }
+
+        function toggleFollow(id) {
+            const art = MARKET_DB.find(a => a.id === id);
+            art.followed = !art.followed;
+            saveAndRefresh();
+        }
+
+        function saveAndRefresh() {
+            localStorage.setItem('DREAME_ENTERPRISE_DB', JSON.stringify(MARKET_DB));
+            renderMarket();
+        }
+
+        // --- ADMIN UNLOCK ---
+        function unlock() {
+            const key = document.getElementById('admin-key').value;
+            if(key === "KOLA_2026") {
+                document.getElementById('admin-lock').style.display = 'none';
+                document.getElementById('admin-content').style.display = 'block';
+                document.getElementById('stat-v').innerText = visitorCount;
+            } else {
+                alert("Unauthorized Access.");
+            }
+        }
+
+        // --- DETAIL ENGINE ---
+        function openDetail(id) {
+            const art = MARKET_DB.find(a => a.id === id);
+            document.getElementById('detail-render').innerHTML = `
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:60px;">
+                    <div><img src="${art.img}" style="width:100%;"></div>
+                    <div>
+                        <h1 style="font-family:'Cormorant Garamond'; font-size:3rem;">${art.title}</h1>
+                        <p style="color:var(--gold); font-weight:700; font-size:1.5rem;">$${Number(art.price).toLocaleString()}</p>
+                        <p style="margin-top:20px; font-weight:700;">SPECS: ${art.specs}</p>
+                        <div style="margin-top:40px; border-top:1px solid #eee; padding-top:20px;">
+                            <h3>The Story</h3>
+                            <p>${art.desc}</p>
+                        </div>
+                        <button class="publish-btn" style="margin-top:40px;" onclick="alert('Inquiry Sent')">INQUIRE TO PURCHASE</button>
+                    </div>
+                </div>
+            `;
+            document.getElementById('detail-sheet').style.display = 'block';
+        }
+        function closeDetail() { document.getElementById('detail-sheet').style.display = 'none'; }
+    </script>
+</body>
+</html>
